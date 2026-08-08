@@ -1,6 +1,6 @@
 import React, { useState, useEffect } from "react";
 import axios from "axios";
-import toast from "react-hot-toast";
+import { showSuccessToast, showErrorToast } from "../components/CustomToast";
 import {
   FaRupeeSign,
   FaArrowUp,
@@ -64,16 +64,16 @@ const MarketPrices = () => {
       // Show single toast based on results
       if (showToast) {
         if (successCount === 3) {
-          toast.success(t("Market prices loaded"));
+          showSuccessToast(t("Market prices loaded"));
         } else if (successCount > 0) {
-          toast.success(t("Partial data loaded"));
+          showSuccessToast(t("Partial data loaded"));
         } else {
-          toast.error(t("Error fetching market data"));
+          showErrorToast(t("Error fetching market data"));
         }
       }
     } catch (error) {
       if (showToast) {
-        toast.error(t("Error fetching market data"));
+        showErrorToast(t("Error fetching market data"));
       }
     } finally {
       setLoading(false);

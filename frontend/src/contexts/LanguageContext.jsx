@@ -1,6 +1,6 @@
 import React, { createContext, useContext, useState, useEffect } from "react";
 import axios from "axios";
-import toast from "react-hot-toast";
+import { showSuccessToast, showErrorToast } from "../components/CustomToast";
 
 const LanguageContext = createContext();
 
@@ -25,14 +25,14 @@ export const LanguageProvider = ({ children }) => {
       setTranslations(response.data || {});
       setLanguage(lang);
       localStorage.setItem("language", lang);
-      toast.success(
+      showSuccessToast(
         `${
           lang === "kannada" ? "ಕನ್ನಡಕ್ಕೆ ಬದಲಾಯಿಸಲಾಗಿದೆ" : "Switched to English"
         }`
       );
     } catch (error) {
       console.error("Error fetching translations:", error);
-      toast.error("Error switching language");
+      showErrorToast("Error switching language");
     } finally {
       setLoading(false);
     }
@@ -52,7 +52,7 @@ export const LanguageProvider = ({ children }) => {
       setLanguage("english");
       setTranslations({});
       localStorage.setItem("language", "english");
-      toast.success("Switched to English");
+      showSuccessToast("Switched to English");
     } else {
       fetchTranslations(lang);
     }

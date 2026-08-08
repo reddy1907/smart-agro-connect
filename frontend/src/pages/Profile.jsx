@@ -8,7 +8,7 @@ import {
   FaEdit,
 } from "react-icons/fa";
 import api from "../utils/api";
-import toast from "react-hot-toast";
+import { showSuccessToast, showErrorToast } from "../components/CustomToast";
 import { useLanguage } from "../contexts/LanguageContext";
 
 const Profile = () => {
@@ -102,7 +102,7 @@ const Profile = () => {
 
   const handleSave = async () => {
     if (!form.name || !form.phone) {
-      toast.error(t("Name and phone are required"));
+      showErrorToast(t("Name and phone are required"));
       return;
     }
 
@@ -131,11 +131,11 @@ const Profile = () => {
         },
       });
       setEditing(false);
-      toast.success(t("Profile updated"));
+      showSuccessToast(t("Profile updated"));
     } catch (err) {
       const message =
         err.response?.data?.message || t("Failed to update profile");
-      toast.error(message);
+      showErrorToast(message);
     } finally {
       setSaving(false);
     }

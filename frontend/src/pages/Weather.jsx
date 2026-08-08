@@ -1,7 +1,7 @@
 import React, { useState } from "react";
 import axios from "axios";
-import toast from "react-hot-toast";
 import { useLanguage } from "../contexts/LanguageContext";
+import { showSuccessToast, showErrorToast } from "../components/CustomToast";
 import {
   FaTemperatureHigh,
   FaTint,
@@ -22,7 +22,7 @@ const Weather = () => {
   // ---------------- FETCH CURRENT WEATHER ----------------
   const getWeather = async () => {
     if (!city) {
-      toast.error(t("Please enter city/area"));
+      showErrorToast(t("Please enter city/area"));
       return;
     }
 
@@ -37,9 +37,9 @@ const Weather = () => {
 
       setWeather(response.data);
       recommendTopCrops(response.data);
-      toast.success(t("Weather & crop analysis completed"));
+      showSuccessToast(t("Weather & crop analysis completed"));
     } catch (error) {
-      toast.error(t("Error fetching weather data"));
+      showErrorToast(t("Error fetching weather data"));
     } finally {
       setLoading(false);
     }
@@ -59,7 +59,7 @@ const Weather = () => {
 
       setForecast(response.data.forecast);
     } catch (error) {
-      toast.error(t("Error fetching forecast data"));
+      showErrorToast(t("Error fetching forecast data"));
     }
   };
 

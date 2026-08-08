@@ -8,10 +8,37 @@
   box-sizing: border-box;
 }
 
+/* Unified Dark Color System */
+:root {
+  /* Base Colors */
+  --color-bg-primary: #0f172a;        /* slate-900 - Main background */
+  --color-bg-secondary: #1e293b;      /* slate-800 - Cards, dropdowns */
+  --color-bg-tertiary: #334155;       /* slate-700 - Hover states */
+  
+  /* Text Colors */
+  --color-text-primary: #f1f5f9;      /* slate-100 - Main text */
+  --color-text-secondary: #94a3b8;    /* slate-400 - Secondary text */
+  --color-text-muted: #64748b;        /* slate-500 - Muted text */
+  
+  /* Accent Colors */
+  --color-accent-primary: #a855f7;    /* purple-500 - Primary accent */
+  --color-accent-hover: #9333ea;      /* purple-600 - Hover accent */
+  --color-accent-light: #c084fc;      /* purple-400 - Light accent */
+  
+  /* Border Colors */
+  --color-border-subtle: rgba(148, 163, 184, 0.1);  /* slate-400/10 */
+  --color-border-medium: rgba(148, 163, 184, 0.2);  /* slate-400/20 */
+  
+  /* Overlay Colors */
+  --color-overlay-light: rgba(168, 85, 247, 0.05);  /* purple/5 */
+  --color-overlay-medium: rgba(168, 85, 247, 0.1);  /* purple/10 */
+  --color-overlay-strong: rgba(0, 0, 0, 0.4);       /* black/40 */
+}
+
 body {
   font-family: "Inter", "Segoe UI", Tahoma, Geneva, Verdana, sans-serif;
-  background: #0d1117;
-  color: #c9d1d9;
+  background: var(--color-bg-primary);
+  color: var(--color-text-primary);
   overflow-x: hidden;
 }
 
@@ -19,30 +46,24 @@ html {
   scroll-behavior: smooth;
 }
 
-/* Background animated shapes */
+/* Subtle background gradient - not competing */
 body::before {
   content: "";
   position: fixed;
-  top: -50%;
-  left: -50%;
-  width: 200%;
-  height: 200%;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 100%;
   background: radial-gradient(
-      circle at 20% 80%,
-      rgba(154, 61, 235, 0.08) 0%,
-      transparent 50%
-    ),
-    radial-gradient(
-      circle at 80% 20%,
-      rgba(53, 118, 246, 0.08) 0%,
-      transparent 50%
-    ),
-    radial-gradient(
-      circle at 40% 40%,
-      rgba(171, 71, 255, 0.05) 0%,
-      transparent 40%
-    );
-  animation: float 20s ease-in-out infinite;
+    circle at 20% 80%,
+    rgba(168, 85, 247, 0.03) 0%,
+    transparent 50%
+  ),
+  radial-gradient(
+    circle at 80% 20%,
+    rgba(168, 85, 247, 0.02) 0%,
+    transparent 50%
+  );
   pointer-events: none;
   z-index: 0;
 }
@@ -149,47 +170,47 @@ body::before {
   animation: float 6s ease-in-out infinite;
 }
 
-/* Glassmorphism Components */
+/* Glassmorphism Components - Unified Colors */
 @layer components {
   .glass-card {
-    background: rgba(255, 255, 255, 0.06);
-    border: 1px solid rgba(255, 255, 255, 0.1);
-    backdrop-filter: blur(14px);
-    -webkit-backdrop-filter: blur(14px);
-    box-shadow: 0 8px 32px rgba(0, 0, 0, 0.25);
+    background: var(--color-bg-secondary);
+    border: 1px solid var(--color-border-subtle);
+    backdrop-filter: blur(12px);
+    -webkit-backdrop-filter: blur(12px);
+    box-shadow: 0 4px 16px rgba(0, 0, 0, 0.2);
   }
 
   .glass-nav {
-    background: rgba(17, 24, 39, 0.85);
-    border-bottom: 1px solid rgba(255, 255, 255, 0.1);
-    backdrop-filter: blur(14px);
-    -webkit-backdrop-filter: blur(14px);
-    box-shadow: 0 4px 16px rgba(0, 0, 0, 0.25);
+    background: rgba(30, 41, 59, 0.9);
+    border-bottom: 1px solid var(--color-border-subtle);
+    backdrop-filter: blur(12px);
+    -webkit-backdrop-filter: blur(12px);
+    box-shadow: 0 2px 8px rgba(0, 0, 0, 0.2);
   }
 
   .glass-input {
-    background: rgba(255, 255, 255, 0.06);
-    border: 1px solid rgba(255, 255, 255, 0.1);
-    backdrop-filter: blur(14px);
-    -webkit-backdrop-filter: blur(14px);
-    color: #c9d1d9;
+    background: var(--color-bg-secondary);
+    border: 1px solid var(--color-border-subtle);
+    backdrop-filter: blur(12px);
+    -webkit-backdrop-filter: blur(12px);
+    color: var(--color-text-primary);
     transition: all 0.3s ease;
   }
 
   .glass-input:focus {
-    background: rgba(255, 255, 255, 0.08);
-    border-color: rgba(171, 71, 255, 0.5);
-    box-shadow: 0 0 20px rgba(171, 71, 255, 0.3);
+    background: var(--color-bg-tertiary);
+    border-color: var(--color-accent-primary);
+    box-shadow: 0 0 0 3px var(--color-overlay-medium);
     outline: none;
   }
 
   .glass-input::placeholder {
-    color: #6b7280;
+    color: var(--color-text-muted);
   }
 
-  /* Gradient Button */
+  /* Gradient Button - Consistent Purple */
   .btn-gradient {
-    background: linear-gradient(135deg, #ab47ff 0%, #3f8cff 100%);
+    background: linear-gradient(135deg, var(--color-accent-primary) 0%, var(--color-accent-hover) 100%);
     border: none;
     color: white;
     font-weight: 600;
@@ -199,42 +220,42 @@ body::before {
   }
 
   .btn-gradient:hover {
-    transform: scale(1.03) translateY(-2px);
-    box-shadow: 0 0 30px rgba(171, 71, 255, 0.6), 0 4px 16px rgba(0, 0, 0, 0.3);
+    transform: translateY(-1px);
+    box-shadow: 0 4px 12px rgba(168, 85, 247, 0.3);
   }
 
   .btn-gradient:active {
-    transform: scale(0.98);
+    transform: translateY(0);
   }
 
-  /* Neon Card Hover */
+  /* Card Hover - Subtle */
   .neon-card {
     transition: all 0.25s ease-out;
     position: relative;
   }
 
   .neon-card:hover {
-    transform: translateY(-4px);
-    box-shadow: 0 0 30px rgba(171, 71, 255, 0.4), 0 8px 32px rgba(0, 0, 0, 0.3);
-    border-color: rgba(171, 71, 255, 0.5);
+    transform: translateY(-2px);
+    box-shadow: 0 8px 24px rgba(0, 0, 0, 0.3);
+    border-color: var(--color-border-medium);
   }
 
-  /* Gradient Text */
+  /* Gradient Text - Consistent Purple */
   .text-gradient {
-    background: linear-gradient(135deg, #ab47ff 0%, #3f8cff 100%);
+    background: linear-gradient(135deg, var(--color-accent-light) 0%, var(--color-accent-primary) 100%);
     -webkit-background-clip: text;
     -webkit-text-fill-color: transparent;
     background-clip: text;
   }
 
-  /* Icon Glow */
+  /* Icon Glow - Minimal */
   .icon-glow {
     transition: all 0.25s ease-out;
   }
 
   .icon-glow:hover {
     transform: scale(1.05);
-    filter: drop-shadow(0 0 8px rgba(171, 71, 255, 0.8));
+    filter: drop-shadow(0 0 4px rgba(168, 85, 247, 0.4));
   }
 }
 
@@ -386,7 +407,284 @@ body::before {
   color: #8b949e;
 }
 
-/* Neon Scrollbar Styling */
+/* Dropdown animations */
+@keyframes dropdownSlideIn {
+  from {
+    opacity: 0;
+    transform: translateY(-8px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@keyframes dropdownSlideOut {
+  from {
+    opacity: 1;
+    transform: translateY(0);
+  }
+  to {
+    opacity: 0;
+    transform: translateY(-8px);
+  }
+}
+
+.dropdown-enter {
+  animation: dropdownSlideIn 0.3s ease-out forwards;
+}
+
+.dropdown-exit {
+  animation: dropdownSlideOut 0.2s ease-in forwards;
+}
+
+/* Dark dropdown styling - matches unified system */
+.dropdown-dark {
+  background: var(--color-bg-secondary);
+  border: 1px solid var(--color-border-subtle);
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
+  border-radius: 12px;
+  box-shadow: 0 8px 32px rgba(0, 0, 0, 0.4);
+}
+
+/* Backdrop overlay for mega menu */
+.dropdown-backdrop {
+  position: fixed;
+  inset: 0;
+  background: var(--color-overlay-strong);
+  backdrop-filter: blur(4px);
+  -webkit-backdrop-filter: blur(4px);
+  z-index: 40;
+  animation: fadeIn 0.2s ease-out;
+}
+
+@keyframes fadeIn {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+
+/* Menu item hover states - subtle */
+.menu-item-dark {
+  transition: all 0.2s cubic-bezier(0.4, 0, 0.2, 1);
+}
+
+.menu-item-dark:hover {
+  background: var(--color-bg-tertiary);
+}
+
+.menu-item-dark:active {
+  background: rgba(51, 65, 85, 0.8);
+}
+
+/* Active menu item - subtle purple tint */
+.menu-item-active-dark {
+  background: var(--color-overlay-medium);
+  color: var(--color-accent-light);
+}
+
+/* Focus visible styles for accessibility */
+*:focus-visible {
+  outline: 2px solid var(--color-accent-primary);
+  outline-offset: 2px;
+  border-radius: 4px;
+}
+
+/* Smooth transitions for all interactive elements */
+button,
+a,
+[role="menuitem"] {
+  transition: all 0.2s cubic-bezier(0.4, 0, 0.2, 1);
+}
+
+/* Keyboard navigation highlight */
+[role="menu"] [role="menuitem"]:focus {
+  background: var(--color-overlay-medium);
+  outline: 2px solid var(--color-accent-primary);
+  outline-offset: -2px;
+}
+
+/* Subtle icon effects */
+.icon-subtle-dark {
+  transition: color 0.2s ease-out;
+}
+
+.icon-subtle-dark:hover {
+  color: var(--color-text-secondary);
+}
+
+/* Section dividers */
+.section-divider-dark {
+  height: 1px;
+  background: var(--color-border-subtle);
+  margin: 8px 0;
+}
+
+/* Caret/arrow for dropdown connection */
+.dropdown-caret {
+  position: absolute;
+  top: -8px;
+  left: 24px;
+  width: 16px;
+  height: 16px;
+  transform: rotate(45deg);
+  background: var(--color-bg-secondary);
+  border: 1px solid var(--color-border-subtle);
+  border-right: none;
+  border-bottom: none;
+}
+
+/* Line clamp utilities for text truncation */
+.line-clamp-1 {
+  overflow: hidden;
+  display: -webkit-box;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 1;
+}
+
+.line-clamp-2 {
+  overflow: hidden;
+  display: -webkit-box;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+}
+
+.line-clamp-3 {
+  overflow: hidden;
+  display: -webkit-box;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 3;
+}
+
+/* Progressive disclosure animations */
+.card-overlay-enter {
+  opacity: 0;
+  transform: translateY(10px);
+}
+
+.card-overlay-enter-active {
+  opacity: 1;
+  transform: translateY(0);
+  transition: all 0.3s ease-out;
+}
+
+.card-details-expand {
+  max-height: 0;
+  opacity: 0;
+  overflow: hidden;
+  transition: all 0.3s ease-out;
+}
+
+.card-details-expand.expanded {
+  max-height: 500px;
+  opacity: 1;
+}
+
+/* Enhanced card hover states */
+.product-card {
+  transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+}
+
+.product-card:hover {
+  transform: translateY(-2px);
+  box-shadow: 
+    0 0 30px rgba(171, 71, 255, 0.4),
+    0 10px 40px rgba(0, 0, 0, 0.3);
+}
+
+/* Stock status indicators */
+.stock-indicator {
+  position: relative;
+  overflow: hidden;
+}
+
+.stock-indicator::before {
+  content: '';
+  position: absolute;
+  top: 0;
+  left: -100%;
+  width: 100%;
+  height: 100%;
+  background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.2), transparent);
+  transition: left 0.5s;
+}
+
+.stock-indicator:hover::before {
+  left: 100%;
+}
+
+/* Improved button states */
+.btn-secondary {
+  background: rgba(255, 255, 255, 0.06);
+  border: 1px solid rgba(171, 71, 255, 0.3);
+  color: #ab47ff;
+  transition: all 0.25s ease-out;
+}
+
+.btn-secondary:hover {
+  background: rgba(171, 71, 255, 0.1);
+  border-color: rgba(171, 71, 255, 0.6);
+  box-shadow: 0 0 15px rgba(171, 71, 255, 0.3);
+}
+
+/* Mobile optimizations */
+@media (max-width: 768px) {
+  .product-card {
+    padding: 16px;
+  }
+  
+  .card-overlay {
+    position: static;
+    background: none;
+    opacity: 1;
+    margin-top: 16px;
+    padding-top: 16px;
+    border-top: 1px solid rgba(255, 255, 255, 0.1);
+  }
+}
+.mega-menu-overlay {
+  position: fixed;
+  top: 0;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  background: rgba(0, 0, 0, 0.1);
+  z-index: 40;
+}
+
+.mega-menu-content {
+  position: relative;
+  z-index: 50;
+}
+
+/* Enhanced hover states for mega menu */
+.mega-menu-item {
+  transition: all 0.2s ease-out;
+}
+
+.mega-menu-item:hover {
+  transform: translateY(-1px);
+}
+
+/* Improved focus states */
+.nav-item:focus-visible {
+  outline: 2px solid rgba(171, 71, 255, 0.8);
+  outline-offset: 2px;
+  border-radius: 8px;
+}
+
+/* Mobile mega menu improvements */
+@media (max-width: 1024px) {
+  .mobile-mega-section {
+    border-left: 2px solid rgba(171, 71, 255, 0.3);
+    padding-left: 12px;
+    margin-left: 8px;
+  }
+}
 .sidebar-scroll {
   max-height: calc(100vh - 120px);
   overflow-y: auto;
@@ -543,4 +841,295 @@ body::before {
     rgba(171, 71, 255, 0.1) 0%,
     rgba(63, 140, 255, 0.1) 100%
   );
+}
+
+/* Mobile Bottom Sheet Animations */
+@keyframes slideUpSheet {
+  from {
+    transform: translateY(100%);
+    opacity: 0;
+  }
+  to {
+    transform: translateY(0);
+    opacity: 1;
+  }
+}
+
+.animate-slideUp {
+  animation: slideUpSheet 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+}
+
+/* Mobile Touch Optimizations */
+@media (max-width: 1024px) {
+  /* Ensure all interactive elements are at least 44px */
+  button,
+  a,
+  input,
+  select,
+  [role="button"] {
+    min-height: 44px;
+    min-width: 44px;
+  }
+
+  /* Improve spacing for thumb-friendly navigation */
+  .glass-card {
+    padding: 20px;
+  }
+
+  /* Single column layout for product cards on mobile */
+  .product-grid-mobile {
+    grid-template-columns: 1fr;
+  }
+
+  /* Optimize filter button for thumb reach */
+  .mobile-filter-button {
+    bottom: 24px;
+    right: 24px;
+  }
+
+  /* Bottom sheet specific styles */
+  .bottom-sheet {
+    touch-action: pan-y;
+    overscroll-behavior: contain;
+  }
+
+  /* Prevent text selection during swipe */
+  .bottom-sheet * {
+    user-select: none;
+    -webkit-user-select: none;
+  }
+
+  /* Re-enable text selection for inputs */
+  .bottom-sheet input,
+  .bottom-sheet textarea,
+  .bottom-sheet select {
+    user-select: text;
+    -webkit-user-select: text;
+  }
+
+  /* Improve scrolling on mobile */
+  .mobile-scroll {
+    -webkit-overflow-scrolling: touch;
+    overscroll-behavior: contain;
+  }
+
+  /* Larger tap targets for category buttons */
+  .category-button-mobile {
+    padding: 12px 16px;
+    font-size: 14px;
+  }
+
+  /* Optimize input fields for mobile */
+  input,
+  select,
+  textarea {
+    font-size: 16px; /* Prevents zoom on iOS */
+  }
+
+  /* Improve navbar spacing on mobile */
+  .glass-nav {
+    padding: 12px 16px;
+  }
+
+  /* Optimize card spacing on mobile */
+  .neon-card {
+    margin-bottom: 16px;
+  }
+
+  /* Better touch feedback */
+  button:active,
+  [role="button"]:active {
+    transform: scale(0.98);
+  }
+
+  /* Optimize comparison table for mobile */
+  .comparison-table {
+    font-size: 12px;
+  }
+
+  /* Mobile-friendly dropdown */
+  .mobile-dropdown {
+    max-height: 60vh;
+    overflow-y: auto;
+  }
+}
+
+/* Tablet optimizations */
+@media (min-width: 768px) and (max-width: 1024px) {
+  /* Two column grid for tablets */
+  .product-grid-tablet {
+    grid-template-columns: repeat(2, 1fr);
+  }
+
+  /* Adjust filter button position for tablets */
+  .mobile-filter-button {
+    bottom: 32px;
+    right: 32px;
+  }
+}
+
+/* Small mobile devices */
+@media (max-width: 480px) {
+  /* Reduce padding on very small screens */
+  .glass-card {
+    padding: 16px;
+  }
+
+  /* Smaller text for compact display */
+  .page-title {
+    font-size: 24px;
+  }
+
+  .page-subtitle {
+    font-size: 14px;
+  }
+
+  /* Optimize product card for small screens */
+  .product-card {
+    padding: 12px;
+  }
+
+  /* Smaller filter button on small screens */
+  .mobile-filter-button {
+    padding: 14px;
+    bottom: 20px;
+    right: 20px;
+  }
+
+  /* Compact category buttons */
+  .category-button-mobile {
+    padding: 10px 14px;
+    font-size: 13px;
+  }
+}
+
+/* Landscape mobile optimizations */
+@media (max-width: 1024px) and (orientation: landscape) {
+  /* Reduce bottom sheet height in landscape */
+  .bottom-sheet {
+    max-height: 70vh;
+  }
+
+  /* Adjust filter button position */
+  .mobile-filter-button {
+    bottom: 16px;
+    right: 16px;
+  }
+}
+
+/* Safe area insets for notched devices */
+@supports (padding: max(0px)) {
+  .bottom-sheet {
+    padding-bottom: max(16px, env(safe-area-inset-bottom));
+  }
+
+  .mobile-filter-button {
+    bottom: max(24px, calc(24px + env(safe-area-inset-bottom)));
+    right: max(24px, calc(24px + env(safe-area-inset-right)));
+  }
+}
+
+/* Improve focus visibility on mobile */
+@media (max-width: 1024px) {
+  *:focus-visible {
+    outline: 3px solid var(--color-accent-primary);
+    outline-offset: 3px;
+  }
+}
+
+/* Optimize backdrop blur for performance on mobile */
+@media (max-width: 1024px) {
+  .backdrop-blur-sm {
+    backdrop-filter: blur(4px);
+    -webkit-backdrop-filter: blur(4px);
+  }
+
+  .glass-card,
+  .glass-input {
+    backdrop-filter: blur(8px);
+    -webkit-backdrop-filter: blur(8px);
+  }
+}
+
+/* Prevent horizontal scroll on mobile */
+body {
+  overflow-x: hidden;
+  max-width: 100vw;
+}
+
+/* Smooth scroll behavior */
+html {
+  scroll-behavior: smooth;
+}
+
+/* Optimize images for mobile */
+@media (max-width: 1024px) {
+  img {
+    max-width: 100%;
+    height: auto;
+  }
+}
+
+/* Toast Notification Styles with Close Button */
+.toast-with-close {
+  display: flex !important;
+  align-items: center !important;
+  gap: 12px !important;
+  width: 100% !important;
+}
+
+.toast-close-button {
+  background: transparent;
+  border: none;
+  color: #94a3b8;
+  cursor: pointer;
+  padding: 4px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 4px;
+  transition: all 0.2s;
+  min-width: 28px;
+  min-height: 28px;
+  flex-shrink: 0;
+  margin-left: auto;
+}
+
+.toast-close-button:hover {
+  background: #334155;
+  color: #f1f5f9;
+}
+
+/* Ensure toast container is positioned correctly */
+[data-sonner-toaster] {
+  position: fixed !important;
+  top: 80px !important;
+  right: 20px !important;
+  z-index: 9999 !important;
+}
+
+/* Override react-hot-toast default positioning */
+.react-hot-toast {
+  position: fixed !important;
+  top: 80px !important;
+  right: 20px !important;
+  z-index: 9999 !important;
+}
+
+/* Toast wrapper positioning */
+[data-react-hot-toast] {
+  position: fixed !important;
+  top: 80px !important;
+  right: 20px !important;
+  z-index: 9999 !important;
+}
+
+/* Hide scrollbar for chatbot while keeping scroll functionality */
+.scrollbar-hide {
+  -ms-overflow-style: none;  /* IE and Edge */
+  scrollbar-width: none;  /* Firefox */
+}
+
+.scrollbar-hide::-webkit-scrollbar {
+  display: none;  /* Chrome, Safari and Opera */
 }

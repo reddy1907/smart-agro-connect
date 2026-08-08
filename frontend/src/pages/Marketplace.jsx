@@ -1,5 +1,7 @@
-import React, { useMemo, useState } from "react";
+import React, { useMemo, useState, useEffect, useRef } from "react";
 import { useLanguage } from "../contexts/LanguageContext";
+import ProductCard from "../components/ProductCard";
+import { FaFilter, FaTimes } from "react-icons/fa";
 
 const products = [
   {
@@ -212,20 +214,6 @@ const deliveryOptions = ["Home", "Pickup"];
 const Marketplace = () => {
   const { t } = useLanguage();
 
-  const categories = [
-    t("All"),
-    t("Seeds"),
-    t("Fertilizers"),
-    t("Pesticides"),
-    t("Tools"),
-    t("Machines"),
-    t("Irrigation"),
-    t("Crops"),
-    t("Organic Products"),
-  ];
-
-  const deliveryOptions = [t("Home"), t("Pickup")];
-
   const [selectedCategory, setSelectedCategory] = useState(t("All"));
   const [search, setSearch] = useState("");
   const [filters, setFilters] = useState({
@@ -239,6 +227,24 @@ const Marketplace = () => {
     rating: "",
   });
   const [compare, setCompare] = useState([]);
+  const [isFilterOpen, setIsFilterOpen] = useState(false);
+  const filterSheetRef = useRef(null);
+  const startYRef = useRef(0);
+  const currentYRef = useRef(0);
+
+  const categories = [
+    t("All"),
+    t("Seeds"),
+    t("Fertilizers"),
+    t("Pesticides"),
+    t("Tools"),
+    t("Machines"),
+    t("Irrigation"),
+    t("Crops"),
+    t("Organic Products"),
+  ];
+
+  const deliveryOptions = [t("Home"), t("Pickup")];
 
   const filtered = useMemo(() => {
     const q = search.trim().toLowerCase();
@@ -300,6 +306,65 @@ const Marketplace = () => {
     setFilters((prev) => ({ ...prev, [key]: value }));
   };
 
+  // Close filter sheet on escape key
+  useEffect(() => {
+    const handleEscape = (e) => {
+      if (e.key === "Escape" && isFilterOpen) {
+        setIsFilterOpen(false);
+      }
+    };
+    document.addEventListener("keydown", handleEscape);
+    return () => document.removeEventListener("keydown", handleEscape);
+  }, [isFilterOpen]);
+
+  // Prevent body scroll when filter sheet is open
+  useEffect(() => {
+    if (isFilterOpen) {
+      document.body.style.overflow = "hidden";
+    } else {
+      document.body.style.overflow = "";
+    }
+    return () => {
+      document.body.style.overflow = "";
+    };
+  }, [isFilterOpen]);
+
+  // Touch handlers for swipe-to-close
+  const handleTouchStart = (e) => {
+    startYRef.current = e.touches[0].clientY;
+    currentYRef.current = 0;
+  };
+
+  const handleTouchMove = (e) => {
+    const currentY = e.touches[0].clientY;
+    const diff = currentY - startYRef.current;
+    
+    // Only allow downward swipe
+    if (diff > 0) {
+      currentYRef.current = diff;
+      if (filterSheetRef.current) {
+        filterSheetRef.current.style.transform = `translateY(${diff}px)`;
+      }
+    }
+  };
+
+  const handleTouchEnd = () => {
+    // Close if swiped down more than 100px
+    if (currentYRef.current > 100) {
+      setIsFilterOpen(false);
+    }
+    
+    // Reset transform
+    if (filterSheetRef.current) {
+      filterSheetRef.current.style.transform = "";
+    }
+    
+    startYRef.current = 0;
+    currentYRef.current = 0;
+  };
+
+  const activeFilterCount = Object.values(filters).filter(v => v !== "").length;
+
   return (
     <div className="glass-card rounded-card shadow-glow-gradient p-6 animate-fadeIn">
       <div className="max-w-7xl mx-auto">
@@ -330,8 +395,8 @@ const Marketplace = () => {
         </div>
 
         <div className="grid lg:grid-cols-[320px,1fr] gap-6 items-start">
-          {/* Filters */}
-          <aside className="glass-card rounded-card p-4 sticky top-24">
+          {/* Desktop Filters - Hidden on mobile */}
+          <aside className="hidden lg:block glass-card rounded-card p-4 sticky top-24">
             <h3 className="text-lg font-semibold mb-3 text-white">
               {t("Categories")}
             </h3>
@@ -447,6 +512,272 @@ const Marketplace = () => {
             </div>
           </aside>
 
+          {/* Mobile Filter Button - Fixed at bottom */}
+          <button
+            onClick={() => setIsFilterOpen(true)}
+            className="lg:hidden fixed bottom-6 right-6 z-30 bg-gradient-primary text-white p-4 rounded-full shadow-glow-purple flex items-center gap-2 min-h-[56px] min-w-[56px] justify-center"
+            aria-label={t("Open filters")}
+          >
+            <FaFilter className="text-lg" />
+            {activeFilterCount > 0 && (
+              <span className="absolute -top-1 -right-1 bg-red-500 text-white text-xs font-bold rounded-full h-6 w-6 flex items-center justify-center">
+                {activeFilterCount}
+              </span>
+            )}
+          </button>
+
+          {/* Mobile Filter Bottom Sheet */}
+          {isFilterOpen && (
+            <>
+              {/* Backdrop */}
+              <div
+                className="lg:hidden fixed inset-0 bg-black/60 backdrop-blur-sm z-40 animate-fadeIn"
+                onClick={() => setIsFilterOpen(false)}
+                aria-hidden="true"
+              />
+
+              {/* Bottom Sheet */}
+              <div
+                ref={filterSheetRef}
+                className="lg:hidden fixed bottom-0 left-0 right-0 z-50 bg-bg-secondary rounded-t-3xl shadow-2xl max-h-[85vh] flex flex-col animate-slideUp"
+                onTouchStart={handleTouchStart}
+                onTouchMove={handleTouchMove}
+                onTouchEnd={handleTouchEnd}
+                role="dialog"
+                aria-modal="true"
+                aria-labelledby="filter-sheet-title"
+              >
+                {/* Drag Handle */}
+                <div className="flex justify-center pt-3 pb-2">
+                  <div className="w-12 h-1 bg-gray-600 rounded-full" aria-hidden="true" />
+                </div>
+
+                {/* Header */}
+                <div className="flex items-center justify-between px-6 py-4 border-b border-gray-700">
+                  <h2 id="filter-sheet-title" className="text-xl font-semibold text-white">
+                    {t("Filters")}
+                  </h2>
+                  <button
+                    onClick={() => setIsFilterOpen(false)}
+                    className="p-2 hover:bg-gray-700 rounded-full transition-colors min-h-[44px] min-w-[44px] flex items-center justify-center"
+                    aria-label={t("Close filters")}
+                  >
+                    <FaTimes className="text-xl text-gray-400" />
+                  </button>
+                </div>
+
+                {/* Scrollable Content */}
+                <div className="flex-1 overflow-y-auto px-6 py-4 space-y-4">
+                  {/* Categories */}
+                  <div>
+                    <h3 className="text-sm font-semibold mb-3 text-gray-400 uppercase tracking-wide">
+                      {t("Categories")}
+                    </h3>
+                    <div className="flex flex-wrap gap-2">
+                      {categories.map((cat) => (
+                        <button
+                          key={cat}
+                          onClick={() => setSelectedCategory(cat)}
+                          aria-pressed={selectedCategory === cat}
+                          className={`px-4 py-3 rounded-button text-sm transition-all duration-250 min-h-[44px] ${
+                            selectedCategory === cat
+                              ? "bg-gradient-primary text-white shadow-glow-purple"
+                              : "glass-card text-white hover:bg-gradient-primary hover:shadow-glow-purple"
+                          }`}
+                        >
+                          {cat}
+                        </button>
+                      ))}
+                    </div>
+                  </div>
+
+                  {/* Search */}
+                  <div>
+                    <label htmlFor="mobile-search" className="text-sm font-semibold mb-2 text-gray-400 uppercase tracking-wide block">
+                      {t("Search")}
+                    </label>
+                    <input
+                      id="mobile-search"
+                      type="text"
+                      placeholder={t("Search products, crops, brands")}
+                      value={search}
+                      onChange={(e) => setSearch(e.target.value)}
+                      className="w-full px-4 py-3 glass-input rounded-button focus:ring-2 focus:ring-purple-500 outline-none transition-all duration-250 min-h-[44px]"
+                    />
+                  </div>
+
+                  {/* Crop */}
+                  <div>
+                    <label htmlFor="mobile-crop" className="text-sm font-semibold mb-2 text-gray-400 uppercase tracking-wide block">
+                      {t("Crop")}
+                    </label>
+                    <input
+                      id="mobile-crop"
+                      type="text"
+                      placeholder={t("Crop")}
+                      value={filters.crop}
+                      onChange={(e) => handleFilter("crop", e.target.value)}
+                      className="w-full px-4 py-3 glass-input rounded-button focus:ring-2 focus:ring-purple-500 outline-none transition-all duration-250 min-h-[44px]"
+                    />
+                  </div>
+
+                  {/* Region */}
+                  <div>
+                    <label htmlFor="mobile-region" className="text-sm font-semibold mb-2 text-gray-400 uppercase tracking-wide block">
+                      {t("Region")}
+                    </label>
+                    <input
+                      id="mobile-region"
+                      type="text"
+                      placeholder={t("Region/state")}
+                      value={filters.region}
+                      onChange={(e) => handleFilter("region", e.target.value)}
+                      className="w-full px-4 py-3 glass-input rounded-button focus:ring-2 focus:ring-purple-500 outline-none transition-all duration-250 min-h-[44px]"
+                    />
+                  </div>
+
+                  {/* Brand */}
+                  <div>
+                    <label htmlFor="mobile-brand" className="text-sm font-semibold mb-2 text-gray-400 uppercase tracking-wide block">
+                      {t("Brand")}
+                    </label>
+                    <input
+                      id="mobile-brand"
+                      type="text"
+                      placeholder={t("Brand")}
+                      value={filters.brand}
+                      onChange={(e) => handleFilter("brand", e.target.value)}
+                      className="w-full px-4 py-3 glass-input rounded-button focus:ring-2 focus:ring-purple-500 outline-none transition-all duration-250 min-h-[44px]"
+                    />
+                  </div>
+
+                  {/* Price Range */}
+                  <div>
+                    <h3 className="text-sm font-semibold mb-2 text-gray-400 uppercase tracking-wide">
+                      {t("Price Range")}
+                    </h3>
+                    <div className="grid grid-cols-2 gap-3">
+                      <input
+                        type="number"
+                        placeholder={t("Min price")}
+                        value={filters.minPrice}
+                        onChange={(e) => handleFilter("minPrice", e.target.value)}
+                        className="w-full px-4 py-3 glass-input rounded-button focus:ring-2 focus:ring-purple-500 outline-none transition-all duration-250 min-h-[44px]"
+                      />
+                      <input
+                        type="number"
+                        placeholder={t("Max price")}
+                        value={filters.maxPrice}
+                        onChange={(e) => handleFilter("maxPrice", e.target.value)}
+                        className="w-full px-4 py-3 glass-input rounded-button focus:ring-2 focus:ring-purple-500 outline-none transition-all duration-250 min-h-[44px]"
+                      />
+                    </div>
+                  </div>
+
+                  {/* Delivery */}
+                  <div>
+                    <label htmlFor="mobile-delivery" className="text-sm font-semibold mb-2 text-gray-400 uppercase tracking-wide block">
+                      {t("Delivery")}
+                    </label>
+                    <select
+                      id="mobile-delivery"
+                      value={filters.delivery}
+                      onChange={(e) => handleFilter("delivery", e.target.value)}
+                      className="w-full px-4 py-3 glass-input rounded-button focus:ring-2 focus:ring-purple-500 outline-none transition-all duration-250 min-h-[44px]"
+                    >
+                      <option value="" className="bg-gray-800">
+                        {t("Delivery type")}
+                      </option>
+                      {deliveryOptions.map((d) => (
+                        <option key={d} value={d} className="bg-gray-800">
+                          {d}
+                        </option>
+                      ))}
+                    </select>
+                  </div>
+
+                  {/* Organic */}
+                  <div>
+                    <label htmlFor="mobile-organic" className="text-sm font-semibold mb-2 text-gray-400 uppercase tracking-wide block">
+                      {t("Type")}
+                    </label>
+                    <select
+                      id="mobile-organic"
+                      value={filters.organic}
+                      onChange={(e) => handleFilter("organic", e.target.value)}
+                      className="w-full px-4 py-3 glass-input rounded-button focus:ring-2 focus:ring-purple-500 outline-none transition-all duration-250 min-h-[44px]"
+                    >
+                      <option value="" className="bg-gray-800">
+                        {t("Organic / Non-organic")}
+                      </option>
+                      <option value="organic" className="bg-gray-800">
+                        {t("Organic")}
+                      </option>
+                      <option value="non" className="bg-gray-800">
+                        {t("Non-organic")}
+                      </option>
+                    </select>
+                  </div>
+
+                  {/* Rating */}
+                  <div>
+                    <label htmlFor="mobile-rating" className="text-sm font-semibold mb-2 text-gray-400 uppercase tracking-wide block">
+                      {t("Rating")}
+                    </label>
+                    <select
+                      id="mobile-rating"
+                      value={filters.rating}
+                      onChange={(e) => handleFilter("rating", e.target.value)}
+                      className="w-full px-4 py-3 glass-input rounded-button focus:ring-2 focus:ring-purple-500 outline-none transition-all duration-250 min-h-[44px]"
+                    >
+                      <option value="" className="bg-gray-800">
+                        {t("Min rating")}
+                      </option>
+                      <option value="4.5" className="bg-gray-800">
+                        4.5+
+                      </option>
+                      <option value="4.0" className="bg-gray-800">
+                        4.0+
+                      </option>
+                      <option value="3.5" className="bg-gray-800">
+                        3.5+
+                      </option>
+                    </select>
+                  </div>
+                </div>
+
+                {/* Footer Actions */}
+                <div className="px-6 py-4 border-t border-gray-700 flex gap-3">
+                  <button
+                    onClick={() => {
+                      setFilters({
+                        crop: "",
+                        region: "",
+                        brand: "",
+                        organic: "",
+                        delivery: "",
+                        minPrice: "",
+                        maxPrice: "",
+                        rating: "",
+                      });
+                      setSelectedCategory(t("All"));
+                      setSearch("");
+                    }}
+                    className="flex-1 px-4 py-3 border border-gray-600 text-gray-300 rounded-button hover:bg-gray-700 transition-all duration-250 font-medium min-h-[48px]"
+                  >
+                    {t("Clear All")}
+                  </button>
+                  <button
+                    onClick={() => setIsFilterOpen(false)}
+                    className="flex-1 px-4 py-3 bg-gradient-primary text-white rounded-button font-medium hover:shadow-glow-purple transition-all duration-250 min-h-[48px]"
+                  >
+                    {t("Apply Filters")}
+                  </button>
+                </div>
+              </div>
+            </>
+          )}
+
           {/* Main content */}
           <section className="space-y-6">
             <div className="glass-card rounded-card p-6">
@@ -466,110 +797,9 @@ const Marketplace = () => {
                 )}
               </div>
 
-              <div className="grid gap-4 md:grid-cols-2 xl:grid-cols-3 mt-4">
+              <div className="grid gap-4 sm:grid-cols-1 md:grid-cols-2 xl:grid-cols-3 mt-4">
                 {filtered.map((item) => (
-                  <article
-                    key={item.id}
-                    className="glass-card rounded-card p-4 hover:bg-gradient-primary hover:shadow-glow-purple transition-all duration-250 group hover:scale-[1.02]"
-                  >
-                    <div className="flex items-start justify-between gap-2 mb-2">
-                      <div>
-                        <p className="text-xs uppercase text-purple-400 group-hover:!text-white font-semibold transition-colors">
-                          {item.category}
-                        </p>
-                        <h3 className="text-lg font-semibold text-white leading-snug">
-                          {item.title}
-                        </h3>
-                        <p className="text-sm text-gray-400 group-hover:!text-white transition-colors">
-                          {t("Crop:")} {item.crop}
-                        </p>
-                      </div>
-                      <label className="text-xs text-gray-400 group-hover:!text-white flex items-center gap-1 transition-colors">
-                        <input
-                          type="checkbox"
-                          checked={compare.includes(item.id)}
-                          onChange={() => toggleCompare(item.id)}
-                          className="accent-purple-600"
-                        />
-                        {t("Compare")}
-                      </label>
-                    </div>
-
-                    <div className="flex items-center gap-2 mb-2">
-                      <span className="text-2xl font-bold text-white">
-                        ₹{item.price}
-                      </span>
-                      <span className="text-sm text-gray-400 group-hover:!text-white transition-colors">
-                        / {item.unit}
-                      </span>
-                    </div>
-                    <p className="text-sm text-gray-300 group-hover:!text-white mb-2 transition-colors">
-                      {item.description}
-                    </p>
-
-                    <div className="flex flex-wrap gap-2 text-xs mb-3">
-                      <span className="px-2 py-1 bg-green-500 bg-opacity-20 text-green-400 rounded-button group-hover:!bg-white group-hover:!bg-opacity-20 group-hover:!text-white transition-colors">
-                        {t(item.stock)}
-                      </span>
-                      <span className="px-2 py-1 bg-gray-700 text-gray-300 rounded-button group-hover:!bg-white group-hover:!bg-opacity-20 group-hover:!text-white transition-colors">
-                        {item.qualityGrade}
-                      </span>
-                      {item.organic && (
-                        <span className="px-2 py-1 bg-green-500 bg-opacity-20 text-green-400 rounded-button group-hover:!bg-white group-hover:!bg-opacity-20 group-hover:!text-white transition-colors">
-                          {t("Organic")}
-                        </span>
-                      )}
-                      <span className="px-2 py-1 bg-blue-500 bg-opacity-20 text-blue-400 rounded-button group-hover:!bg-white group-hover:!bg-opacity-20 group-hover:!text-white transition-colors">
-                        {item.region}
-                      </span>
-                      <span className="px-2 py-1 bg-purple-500 bg-opacity-20 text-purple-400 rounded-button group-hover:!bg-white group-hover:!bg-opacity-20 group-hover:!text-white transition-colors">
-                        {item.brand}
-                      </span>
-                      {item.delivery.map((d) => (
-                        <span
-                          key={d}
-                          className="px-2 py-1 bg-orange-500 bg-opacity-20 text-orange-400 rounded-button group-hover:!bg-white group-hover:!bg-opacity-20 group-hover:!text-white transition-colors"
-                        >
-                          {t(d)}
-                        </span>
-                      ))}
-                    </div>
-
-                    <div className="flex items-center justify-between text-sm mb-3">
-                      <div className="flex items-center gap-2">
-                        <span className="font-semibold text-white">
-                          {item.seller}
-                        </span>
-                        {item.badges.includes("Verified seller") && (
-                          <span className="px-2 py-1 bg-green-500 bg-opacity-20 text-green-400 rounded-button text-xs group-hover:!bg-white group-hover:!bg-opacity-20 group-hover:!text-white transition-colors">
-                            {t("Verified")}
-                          </span>
-                        )}
-                      </div>
-                      <div className="flex items-center gap-1 text-yellow-400 font-semibold group-hover:!text-white transition-colors">
-                        ★ {item.rating}
-                        <span className="text-gray-400 text-xs group-hover:!text-white transition-colors">
-                          ({item.reviews})
-                        </span>
-                      </div>
-                    </div>
-
-                    <div className="flex items-center gap-2 text-xs mb-3 flex-wrap">
-                      {item.badges
-                        .filter((b) => b !== "Verified seller")
-                        .map((b) => (
-                          <span
-                            key={b}
-                            className="px-2 py-1 rounded-button bg-gray-700 text-gray-300 group-hover:!bg-white group-hover:!bg-opacity-20 group-hover:!text-white transition-colors"
-                          >
-                            {b}
-                          </span>
-                        ))}
-                      <span className="px-2 py-1 rounded-button bg-gray-700 text-gray-300 group-hover:!bg-white group-hover:!bg-opacity-20 group-hover:!text-white transition-colors">
-                        {t("MOQ:")} {item.moq}
-                      </span>
-                    </div>
-                  </article>
+                  <ProductCard key={item.id} item={item} compare={compare} toggleCompare={toggleCompare} t={t} />
                 ))}
               </div>
             </div>

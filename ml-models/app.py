@@ -34,6 +34,16 @@ def preprocess_image(image_path):
     return img_array
 
 
+@app.route("/api/health", methods=["GET"])
+def health_check():
+    return jsonify({
+        "status": "healthy",
+        "model_loaded": model is not None,
+        "classes_count": len(CLASS_NAMES),
+        "message": "ML service is running"
+    })
+
+
 @app.route("/api/predict", methods=["POST"])
 def predict():
     if "image" not in request.files:

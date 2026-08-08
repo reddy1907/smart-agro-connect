@@ -30,7 +30,48 @@ function App() {
   return (
     <LanguageProvider>
       <Router>
-        <Toaster position="top-right" />
+        <Toaster 
+          position="top-right"
+          containerStyle={{
+            top: '80px',
+            right: '20px',
+          }}
+          toastOptions={{
+            duration: 4000,
+            className: '',
+            style: {
+              background: '#1e293b',
+              color: '#f1f5f9',
+              border: '1px solid rgba(148, 163, 184, 0.1)',
+              borderRadius: '12px',
+              padding: '16px 20px',
+              boxShadow: '0 8px 32px rgba(0, 0, 0, 0.4)',
+              backdropFilter: 'blur(12px)',
+              maxWidth: '420px',
+              minWidth: '300px',
+              fontSize: '14px',
+              lineHeight: '1.5',
+            },
+            success: {
+              iconTheme: {
+                primary: '#10b981',
+                secondary: '#ffffff',
+              },
+              style: {
+                border: '1px solid rgba(16, 185, 129, 0.3)',
+              },
+            },
+            error: {
+              iconTheme: {
+                primary: '#ef4444',
+                secondary: '#ffffff',
+              },
+              style: {
+                border: '1px solid rgba(239, 68, 68, 0.3)',
+              },
+            },
+          }}
+        />
         <Routes>
           {/* Public Routes - No Navbar */}
           <Route

@@ -1,6 +1,6 @@
 import React, { useState } from "react";
 import axios from "axios";
-import toast from "react-hot-toast";
+import { showSuccessToast, showErrorToast } from "../components/CustomToast";
 import { FaExchangeAlt, FaLanguage, FaCopy } from "react-icons/fa";
 
 const Translator = () => {
@@ -21,7 +21,7 @@ const Translator = () => {
   // Handle translation
   const handleTranslate = async () => {
     if (!sourceText.trim()) {
-      toast.error("Please enter text to translate");
+      showErrorToast("Please enter text to translate");
       return;
     }
 
@@ -34,10 +34,10 @@ const Translator = () => {
       });
 
       setTranslatedText(response.data.translated);
-      toast.success("Translation completed!");
+      showSuccessToast("Translation completed!");
     } catch (error) {
       console.error("Translation error:", error);
-      toast.error("Translation failed. Please try again.");
+      showErrorToast("Translation failed. Please try again.");
     } finally {
       setLoading(false);
     }
@@ -46,7 +46,7 @@ const Translator = () => {
   // Copy to clipboard
   const handleCopy = (text) => {
     navigator.clipboard.writeText(text);
-    toast.success("Copied to clipboard!");
+    showSuccessToast("Copied to clipboard!");
   };
 
   // Clear all

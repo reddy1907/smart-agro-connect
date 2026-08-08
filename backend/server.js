@@ -142,6 +142,7 @@ app.use("/api/forum", require("./routes/forumRoutes"));
 app.use("/api/chatbot", require("./routes/chatbotRoutes"));
 app.use("/api/translations", require("./routes/translationRoutes"));
 app.use("/api/knowledge-hub", require("./routes/knowledgeHubRoutes"));
+app.use("/api/pest-detection", require("./routes/pestDetectionRoutes"));
 
 // ==========================
 // 🔥 PEST DETECTION (NODE → PYTHON)
